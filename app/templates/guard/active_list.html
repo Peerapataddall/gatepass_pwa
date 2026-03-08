@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0 gp-section-title">รถที่อยู่ภายใน</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('guard.scan_qr') }}" class="btn btn-gp">สแกน QR</a>
+    <a href="{{ url_for('guard.checkin') }}" class="btn btn-dark">บันทึกรถเข้า</a>
+  </div>
+</div>
+
+<form method="get" class="mb-3">
+  <div class="input-group">
+    <input
+      name="q"
+      class="form-control"
+      placeholder="ค้นหาทะเบียน เช่น กข1234"
+      value="{{ q or '' }}"
+    >
+    <button class="btn btn-dark">ค้นหา</button>
+  </div>
+</form>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body">
+    {% if rows %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>เลขที่</th>
+              <th>ทะเบียน</th>
+              <th>รูป/บัตร</th>
+              <th>ประเภทรถ</th>
+              <th>บ้าน/ห้อง</th>
+              <th>เวลาเข้า</th>
+              <th>สแตมป์</th>
+              <th>สถานะ</th>
+              <th>QR</th>
+              <th class="text-end">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>{{ row.entry_no }}</td>
+                <td class="fw-semibold">{{ row.plate_no }}</td>
+
+                <td>
+                  <div class="d-flex gap-2 align-items-center flex-wrap">
+                    {% if row.plate_photo %}
+                      <a
+                        href="{{ url_for('static', filename='uploads/vehicles/' ~ row.plate_photo) }}"
+                        target="_blank"
+                        title="ดูรูปทะเบียนรถ"
+                      >
+                        <img
+                          src="{{ url_for('static', filename='uploads/vehicles/' ~ row.plate_photo) }}"
+                          alt="รูปทะเบียนรถ"
+                          style="width:70px; height:50px; object-fit:cover; border-radius:8px; border:1px solid #ddd;"
+                        >
+                      </a>
+                    {% else %}
+                      <span class="badge text-bg-light border">ไม่มีรูปทะเบียน</span>
+                    {% endif %}
+
+                    {% if row.idcard_photo %}
+                      <a
+                        href="{{ url_for('static', filename='uploads/vehicles/' ~ row.idcard_photo) }}"
+                        target="_blank"
+                        title="ดูรูปบัตรประชาชน"
+                      >
+                        <img
+                          src="{{ url_for('static', filename='uploads/vehicles/' ~ row.idcard_photo) }}"
+                          alt="รูปบัตรประชาชน"
+                          style="width:70px; height:50px; object-fit:cover; border-radius:8px; border:1px solid #ddd;"
+                        >
+                      </a>
+                    {% else %}
+                      <span class="badge text-bg-light border">ไม่มีรูปบัตร</span>
+                    {% endif %}
+                  </div>
+                </td>
+
+                <td>{{ row.vehicle_type or "-" }}</td>
+                <td>{{ row.destination_label or "-" }}</td>
+                <td>{{ row.checkin_at.strftime("%d/%m/%Y %H:%M") }}</td>
+
+                <td>
+                  {% if row.stamp_status == "สแตมป์แล้ว" %}
+                    <span class="badge text-bg-success">{{ row.stamp_status }}</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">{{ row.stamp_status }}</span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  <span class="badge text-bg-success">{{ row.status }}</span>
+                </td>
+
+                <td>
+                  {% if row.qr_token %}
+                    <a href="{{ url_for('guard.qr_pass', entry_id=row.id) }}" class="btn btn-sm btn-outline-dark">ดู QR</a>
+                  {% else %}
+                    <span class="text-muted">-</span>
+                  {% endif %}
+                </td>
+
+                <td class="text-end">
+                  <div class="d-flex gap-2 justify-content-end flex-wrap">
+                    <a href="{{ url_for('guard.entry_detail', entry_id=row.id) }}" class="btn btn-sm btn-outline-dark">รายละเอียด</a>
+                    <a href="{{ url_for('guard.checkout', entry_id=row.id) }}" class="btn btn-sm btn-dark">รถออก</a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-muted">ยังไม่มีรถที่อยู่ภายใน</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

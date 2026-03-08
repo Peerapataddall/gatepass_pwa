@@ -1,0 +1,2 @@
+SECRET_KEY=super-secret-key-dev
+DATABASE_URL=sqlite:///app.db

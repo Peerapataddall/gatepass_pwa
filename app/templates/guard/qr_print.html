@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ page_title }}</title>
+  <style>
+    :root {
+      --paper-width: 50mm;
+      --accent: #ff8a00;
+      --accent-soft: #fff5ea;
+      --text: #111;
+      --muted: #666;
+      --line: #dcdcdc;
+      --stamp-line: #cfcfcf;
+      --stamp-text: rgba(0, 0, 0, .18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: #efefef;
+    }
+
+    .screen-toolbar {
+      max-width: 720px;
+      margin: 1rem auto 0;
+      padding: 0 1rem;
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+
+    .screen-toolbar .btn {
+      padding: .85rem 1rem;
+      border-radius: 12px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-print {
+      background: linear-gradient(135deg, #ff8a00 0%, #ff6a00 100%);
+      color: #fff;
+    }
+
+    .btn-back {
+      background: #111;
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .receipt-wrap {
+      width: calc(var(--paper-width) + 10mm);
+      max-width: 100%;
+      margin: 1rem auto 2rem;
+      background: #fff;
+      border-radius: 18px;
+      padding: 5mm;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, .12);
+    }
+
+    .receipt {
+      width: var(--paper-width);
+      margin: 0 auto;
+      background: #fff;
+      color: #000;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .center { text-align: center; }
+
+    .logo {
+      width: 100%;
+      max-height: 16mm;
+      object-fit: contain;
+      margin-bottom: 2mm;
+    }
+
+    .title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 1mm;
+    }
+
+    .accent-bar {
+      height: 1.2mm;
+      background: var(--accent);
+      border-radius: 99px;
+      margin: 2mm 0 2.5mm;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 9.5px;
+    }
+
+    .rule {
+      border-top: 1px dashed var(--line);
+      margin: 2.5mm 0;
+    }
+
+    .kv {
+      margin-bottom: 2mm;
+    }
+
+    .kv .label {
+      font-size: 9px;
+      color: var(--muted);
+      margin-bottom: .4mm;
+    }
+
+    .kv .value {
+      font-size: 11.5px;
+      font-weight: 700;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .plate {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: .03em;
+    }
+
+    .compact-row {
+      display: flex;
+      gap: 2.2mm;
+      align-items: flex-start;
+      margin-bottom: 2mm;
+    }
+
+    .compact-row .col {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .compact-row .label {
+      font-size: 9px;
+      color: var(--muted);
+      margin-bottom: .4mm;
+    }
+
+    .compact-row .value {
+      font-size: 11px;
+      font-weight: 700;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .qr-box {
+      border: 1px solid #d9d9d9;
+      border-radius: 4mm;
+      padding: 2.4mm;
+      margin: 2mm 0 1.8mm;
+      text-align: center;
+    }
+
+    .qr-box img {
+      width: 28mm;
+      height: 28mm;
+      image-rendering: pixelated;
+    }
+
+    .stamp-box {
+      height: 14mm;
+      border: 1px dashed var(--stamp-line);
+      border-radius: 3mm;
+      margin: 2mm 0 2mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background:
+        linear-gradient(to bottom, rgba(255,255,255,.96), rgba(250,250,250,.96));
+    }
+
+    .stamp-box .stamp-text {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      color: var(--stamp-text);
+      text-transform: uppercase;
+    }
+
+    .stamp-box .stamp-sub {
+      display: block;
+      margin-top: .8mm;
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0;
+      color: rgba(0, 0, 0, .14);
+      text-transform: none;
+    }
+
+    .note-box {
+      background: var(--accent-soft);
+      border: 1px solid #ffd7aa;
+      border-radius: 3mm;
+      padding: 2.2mm;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+      margin: 1.8mm 0 1.6mm;
+    }
+
+    .token-url {
+      display: block;
+      text-align: center;
+      font-size: 8.5px;
+      line-height: 1.2;
+      color: var(--muted);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      margin-top: 1mm;
+    }
+
+    .thanks {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 1.8mm;
+    }
+
+    @page {
+      size: 58mm auto;
+      margin: 2mm;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .screen-toolbar {
+        display: none !important;
+      }
+
+      .receipt-wrap {
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .receipt {
+        width: 50mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-toolbar">
+    <button class="btn btn-print" onclick="window.print()">พิมพ์ใบ QR สำหรับ Sunmi</button>
+    <a class="btn btn-back" href="{{ url_for('guard.qr_pass', entry_id=entry.id) }}">กลับไปหน้า QR Pass</a>
+  </div>
+
+  <div class="receipt-wrap">
+    <div class="receipt">
+      <div class="center">
+        {% if site and site.logo_image %}
+          <img class="logo" src="{{ url_for('static', filename='uploads/site/' ~ site.logo_image) }}" alt="Village Logo">
+        {% endif %}
+        <div class="title">{{ site.name if site else 'GatePass PWA' }}</div>
+        {% if site and site.receipt_address %}
+          <div class="muted">{{ site.receipt_address|replace('\n', '<br>')|safe }}</div>
+        {% endif %}
+      </div>
+
+      <div class="accent-bar"></div>
+
+      <div class="kv center">
+        <div class="label">เลขที่รายการ</div>
+        <div class="value">{{ entry.entry_no }}</div>
+      </div>
+
+      <div class="kv center">
+        <div class="label">ทะเบียนรถ</div>
+        <div class="plate">{{ entry.plate_no }}</div>
+      </div>
+
+      <div class="compact-row">
+        <div class="col">
+          <div class="label">บ้าน/ห้อง</div>
+          <div class="value">{{ entry.destination_label or '-' }}</div>
+        </div>
+        <div class="col">
+          <div class="label">ประเภทรถ</div>
+          <div class="value">{{ entry.vehicle_type or '-' }}</div>
+        </div>
+      </div>
+
+      <div class="compact-row">
+        <div class="col">
+          <div class="label">เวลาเข้า</div>
+          <div class="value">{{ entry.checkin_at.strftime("%d/%m/%Y %H:%M") }}</div>
+        </div>
+        <div class="col">
+          <div class="label">หมายเหตุ</div>
+          <div class="value">{{ entry.note or '-' }}</div>
+        </div>
+      </div>
+
+      <div class="rule"></div>
+
+      <div class="qr-box">
+        <img src="{{ qr_data_uri }}" alt="QR Code">
+        <div class="muted" style="margin-top:1.2mm;">สแกนเพื่อเปิดรายการนี้บนระบบ</div>
+      </div>
+
+      <div class="stamp-box">
+        <div>
+          <div class="stamp-text">ตรงประทับ</div>
+          <span class="stamp-sub">สำหรับประทับตรากรณีไม่ใช้สมาร์ทโฟนสแกน</span>
+        </div>
+      </div>
+
+      <div class="note-box">
+        {{ (site.print_instruction if site else 'แสดงต่อเจ้าหน้าที่/ลูกบ้าน') or 'แสดงต่อเจ้าหน้าที่/ลูกบ้าน' }}
+      </div>
+
+      <div class="token-url">
+        {{ resident_stamp_url|replace('/', '/<wbr>')|safe }}
+      </div>
+
+      <div class="thanks">
+        {{ (site.thank_you_message if site else 'ขอบคุณที่ใช้บริการ') or 'ขอบคุณที่ใช้บริการ' }}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">รถที่อยู่ภายใน (จัดการสแตมป์)</h1>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-dark">กลับหน้า Dashboard</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    {% if rows %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>เลขที่</th>
+              <th>ทะเบียน</th>
+              <th>บ้าน/ห้อง</th>
+              <th>เวลาเข้า</th>
+              <th>สแตมป์</th>
+              <th class="text-end">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>{{ row.entry_no }}</td>
+                <td>{{ row.plate_no }}</td>
+                <td>{{ row.destination_label or "-" }}</td>
+                <td>{{ row.checkin_at.strftime("%d/%m/%Y %H:%M") }}</td>
+                <td>
+                  {% if row.stamp_status == "สแตมป์แล้ว" %}
+                    <span class="badge text-bg-success">{{ row.stamp_status }}</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">{{ row.stamp_status }}</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  {% if row.stamp_status == "สแตมป์แล้ว" %}
+                    <form method="post" action="{{ url_for('admin.unstamp_entry', entry_id=row.id) }}" class="d-inline">
+                      <button type="submit" class="btn btn-sm btn-outline-secondary">ยกเลิกสแตมป์</button>
+                    </form>
+                  {% else %}
+                    <form method="post" action="{{ url_for('admin.stamp_entry', entry_id=row.id) }}" class="d-inline">
+                      <button type="submit" class="btn btn-sm btn-dark">สแตมป์ฟรี</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-muted">ยังไม่มีรถที่อยู่ภายใน</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

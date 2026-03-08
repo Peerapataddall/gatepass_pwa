@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-1 gp-section-title">ตรวจสอบรายการจาก QR</h1>
+    <div class="text-muted">ก่อนสแตมป์ กรุณาตรวจสอบทะเบียนและบ้าน/ห้องให้ถูกต้อง</div>
+  </div>
+  <a href="{{ url_for('resident.dashboard') }}" class="btn btn-outline-dark">กลับหน้าลูกบ้าน</a>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-md-6"><div class="gp-kv"><div class="gp-kv-label">เลขที่</div><div class="gp-kv-value">{{ entry.entry_no }}</div></div></div>
+      <div class="col-12 col-md-6"><div class="gp-kv"><div class="gp-kv-label">สถานะ</div><div class="gp-kv-value">{{ entry.status }}</div></div></div>
+      <div class="col-12"><div class="gp-kv"><div class="gp-kv-label">ทะเบียนรถ</div><div class="gp-kv-value fs-2">{{ entry.plate_no }}</div></div></div>
+      <div class="col-12 col-md-6"><div class="gp-kv"><div class="gp-kv-label">บ้าน/ห้อง</div><div class="gp-kv-value">{{ entry.destination_label or '-' }}</div></div></div>
+      <div class="col-12 col-md-6"><div class="gp-kv"><div class="gp-kv-label">ประเภทรถ</div><div class="gp-kv-value">{{ entry.vehicle_type or '-' }}</div></div></div>
+      <div class="col-12 col-md-6"><div class="gp-kv"><div class="gp-kv-label">เวลาเข้า</div><div class="gp-kv-value">{{ entry.checkin_at.strftime("%d/%m/%Y %H:%M") }}</div></div></div>
+      <div class="col-12 col-md-6"><div class="gp-kv"><div class="gp-kv-label">หมายเหตุ</div><div class="gp-kv-value">{{ entry.note or '-' }}</div></div></div>
+    </div>
+
+    {% if entry.status != 'อยู่ภายใน' %}
+      <div class="alert alert-warning">รายการนี้รถออกแล้ว จึงไม่สามารถสแตมป์ได้</div>
+    {% elif entry.stamp_status == 'สแตมป์แล้ว' %}
+      <div class="alert alert-success">รายการนี้ถูกสแตมป์แล้วเรียบร้อย</div>
+    {% else %}
+      <form method="post" class="d-flex flex-wrap gap-2">
+        <button class="btn btn-gp">ยืนยันสแตมป์ฟรี</button>
+        <a href="{{ url_for('resident.dashboard') }}" class="btn btn-outline-dark">ยังไม่สแตมป์ตอนนี้</a>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

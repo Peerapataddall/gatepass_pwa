@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-0 gp-section-title">บันทึกรถออก</h1>
+    <div class="text-muted">ตรวจสอบเวลาจอด ค่าจอดแบบสะสม และยืนยันรถออก</div>
+  </div>
+  <a href="{{ url_for('guard.active_list') }}" class="btn btn-outline-dark">กลับไปรถที่อยู่ภายใน</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm h-100 border-0">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3 gp-section-title">ข้อมูลรถ</h2>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="gp-kv">
+              <div class="gp-kv-label">เลขที่</div>
+              <div class="gp-kv-value">{{ entry.entry_no }}</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="gp-kv">
+              <div class="gp-kv-label">ทะเบียน</div>
+              <div class="gp-kv-value fs-2">{{ entry.plate_no }}</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="gp-kv">
+              <div class="gp-kv-label">ประเภทรถ</div>
+              <div class="gp-kv-value">{{ entry.vehicle_type or "-" }}</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="gp-kv">
+              <div class="gp-kv-label">บ้าน/ห้อง</div>
+              <div class="gp-kv-value">{{ entry.destination_label or "-" }}</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="gp-kv">
+              <div class="gp-kv-label">เวลาเข้า</div>
+              <div class="gp-kv-value">{{ entry.checkin_at.strftime("%d/%m/%Y %H:%M") }}</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="gp-kv">
+              <div class="gp-kv-label">สถานะสแตมป์</div>
+              <div class="gp-kv-value">
+                {% if entry.stamp_status == "สแตมป์แล้ว" %}
+                  <span class="badge text-bg-success">{{ entry.stamp_status }}</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">{{ entry.stamp_status or 'ไม่สแตมป์' }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <hr>
+            <div class="small text-muted mb-2">รูปหลักฐาน</div>
+
+            <div class="d-flex gap-3 flex-wrap">
+              <div>
+                <div class="small text-muted mb-1">รูปทะเบียนรถ</div>
+                {% if entry.plate_photo %}
+                  <a href="{{ url_for('static', filename='uploads/vehicles/' ~ entry.plate_photo) }}" target="_blank">
+                    <img
+                      src="{{ url_for('static', filename='uploads/vehicles/' ~ entry.plate_photo) }}"
+                      alt="รูปทะเบียนรถ"
+                      style="width:220px; height:150px; object-fit:cover; border-radius:10px; border:1px solid #ddd;"
+                    >
+                  </a>
+                {% else %}
+                  <div class="border rounded p-3 text-muted bg-light">ไม่มีรูปทะเบียนรถ</div>
+                {% endif %}
+              </div>
+
+              <div>
+                <div class="small text-muted mb-1">รูปบัตรประชาชน</div>
+                {% if entry.idcard_photo %}
+                  <a href="{{ url_for('static', filename='uploads/vehicles/' ~ entry.idcard_photo) }}" target="_blank">
+                    <img
+                      src="{{ url_for('static', filename='uploads/vehicles/' ~ entry.idcard_photo) }}"
+                      alt="รูปบัตรประชาชน"
+                      style="width:220px; height:150px; object-fit:cover; border-radius:10px; border:1px solid #ddd;"
+                    >
+                  </a>
+                {% else %}
+                  <div class="border rounded p-3 text-muted bg-light">ไม่มีรูปบัตรประชาชน</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm border-0 mb-3">
+      <div class="card-body p-4">
+        <div class="small text-muted mb-1">เวลาจอดถึงตอนนี้</div>
+        <div class="display-6 fw-bold mb-3">{{ parked_minutes }} นาที</div>
+
+        <div class="small text-muted mb-1">ค่าจอดตามกฎสะสม</div>
+        <div class="display-6 fw-bold {% if stamped_override %}text-muted{% else %}text-success{% endif %} mb-3">
+          {{ parking_fee }} บาท
+        </div>
+
+        <div class="small text-muted mb-1">ยอดที่ต้องชำระจริง</div>
+        {% if stamped_override %}
+          <div class="display-6 fw-bold text-success">0 บาท</div>
+          <div class="small text-success mt-2">รายการนี้สแตมป์แล้ว จอดฟรี</div>
+        {% else %}
+          <div class="display-6 fw-bold text-success">{{ final_fee }} บาท</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3 gp-section-title">รายละเอียดการคิดค่าจอด</h2>
+
+        {% if parking_breakdown %}
+          {% for row in parking_breakdown %}
+            <div class="gp-breakdown-row {% if row.applied %}active{% endif %}">
+              <div>
+                <div class="label">{{ row.label }}</div>
+                <div class="sub">
+                  {% if row.applied %}
+                    {% if row.fee == 0 %}
+                      ผ่านช่วงนี้แล้ว (ฟรี)
+                    {% else %}
+                      ผ่านช่วงนี้แล้วและถูกนำมาบวกราคา
+                    {% endif %}
+                  {% else %}
+                    ยังไม่ถึงช่วงนี้
+                  {% endif %}
+                </div>
+              </div>
+              <div class="amount">
+                {% if row.fee == 0 %}
+                  ฟรี
+                {% else %}
+                  {{ row.fee }} บาท
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+
+          <div class="mt-3 alert {% if stamped_override %}alert-success{% else %}alert-warning{% endif %} mb-0">
+            {% if stamped_override %}
+              แม้รายการนี้จะเข้าช่วงคิดเงินบางช่วง แต่มีการสแตมป์แล้ว จึงยกเว้นค่าจอดทั้งหมด
+            {% else %}
+              ระบบจะรวมค่าของทุกช่วงเวลาที่รถคันนี้จอดผ่านแล้ว
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="text-muted">ยังไม่พบกฎค่าจอดของไซต์นี้</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">หมายเหตุขาออก</label>
+        <textarea name="checkout_note" class="form-control" rows="3" placeholder="เช่น ออกทางประตู 2"></textarea>
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="submit" class="btn btn-dark btn-lg">ยืนยันรถออก</button>
+        <a href="{{ url_for('guard.active_list') }}" class="btn btn-outline-secondary btn-lg">ยกเลิก</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

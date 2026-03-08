@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">หน้ารปภ.</h1>
+
+  <div class="d-flex gap-2">
+    <a href="/guard/checkin" class="btn btn-dark">บันทึกรถเข้า</a>
+    <a href="/guard/active" class="btn btn-outline-dark">รถที่อยู่ภายใน</a>
+    <a href="/guard/history" class="btn btn-outline-dark">ประวัติ</a>
+  </div>
+</div>
+
+
+<div class="row g-3 mb-4">
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted">รถอยู่ภายใน</div>
+        <div class="display-6 fw-bold">{{ inside_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted">รถเข้า วันนี้</div>
+        <div class="display-6 fw-bold">{{ today_in }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted">รถออก วันนี้</div>
+        <div class="display-6 fw-bold">{{ today_out }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted">รายได้ค่าจอด วันนี้</div>
+        <div class="display-6 fw-bold text-success">{{ today_income }}</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<div class="card shadow-sm">
+  <div class="card-body">
+
+    <h5 class="card-title mb-3">ค้นหาทะเบียนรถ</h5>
+
+    <form method="get" action="/guard/active">
+      <div class="input-group">
+
+        <input
+          type="text"
+          name="q"
+          class="form-control"
+          placeholder="เช่น กก1234"
+        >
+
+        <button class="btn btn-dark">
+          ค้นหา
+        </button>
+
+      </div>
+    </form>
+
+  </div>
+</div>
+
+{% endblock %}

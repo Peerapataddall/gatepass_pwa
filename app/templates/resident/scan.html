@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-1 gp-section-title">สแกน QR เพื่อสแตมป์</h1>
+    <div class="text-muted">ลูกบ้านสแกนแล้วตรวจสอบรายการ จากนั้นกดสแตมป์ฟรีได้ทันที</div>
+  </div>
+  <a href="{{ url_for('resident.dashboard') }}" class="btn btn-outline-dark">กลับหน้าลูกบ้าน</a>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <div class="gp-soft rounded-4 p-4 mb-4">
+      <div class="fw-bold mb-2">วิธีใช้งาน</div>
+      <div class="text-muted small">
+        ใช้กล้องมือถือสแกน QR จากใบกระดาษ หรือเปิด URL จาก QR ได้เลย ระบบจะพาเข้าหน้ารายการเพื่อกดสแตมป์
+      </div>
+    </div>
+
+    <div class="text-muted">
+      ในเวอร์ชันนี้ หน้าใบ QR จะลิงก์เข้ามาที่หน้านี้ย่อยโดยตรงแล้ว ไม่จำเป็นต้องกดสแกนจากเว็บทุกครั้ง
+    </div>
+  </div>
+</div>
+{% endblock %}

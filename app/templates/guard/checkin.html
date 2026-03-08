@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">บันทึกรถเข้า</h1>
+  <a href="{{ url_for('guard.active_list') }}" class="btn btn-outline-dark">ดูรถที่อยู่ภายใน</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label">เลขทะเบียนรถ</label>
+          <input
+            type="text"
+            name="plate_no"
+            class="form-control"
+            placeholder="เช่น กข1234"
+            required
+          >
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">ประเภทรถ</label>
+          <input
+            type="text"
+            name="vehicle_type"
+            class="form-control"
+            placeholder="เช่น รถยนต์ / มอเตอร์ไซค์"
+          >
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">บ้าน/ห้อง ที่มาติดต่อ</label>
+          <select name="destination_id" class="form-select">
+            <option value="">-- เลือกบ้านหรือห้อง --</option>
+            {% for d in destinations %}
+              <option value="{{ d.id }}">
+                {{ d.code }}{% if d.name %} - {{ d.name }}{% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">หมายเหตุ</label>
+          <textarea
+            name="note"
+            class="form-control"
+            rows="3"
+            placeholder="เช่น ญาติมาเยี่ยม / ส่งของ / ผู้รับเหมา"
+          ></textarea>
+        </div>
+
+        <!-- hidden real file inputs -->
+        <input type="file" id="plate_photo" name="plate_photo" class="d-none" accept="image/*">
+        <input type="file" id="idcard_photo" name="idcard_photo" class="d-none" accept="image/*">
+
+        <!-- กล้องทะเบียน -->
+        <div class="col-12 col-lg-6">
+          <div class="card border-0 bg-light h-100">
+            <div class="card-body">
+              <label class="form-label fw-semibold">รูปทะเบียนรถ</label>
+
+              <div class="d-flex gap-2 flex-wrap mb-2">
+                <button type="button" class="btn btn-dark" id="plate_open_btn">
+                  เปิดกล้องทะเบียนรถ
+                </button>
+                <button type="button" class="btn btn-outline-dark" id="plate_capture_btn" disabled>
+                  ถ่ายรูปทะเบียนรถ
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="plate_reset_btn" disabled>
+                  ล้างรูป
+                </button>
+              </div>
+
+              <div class="small text-muted mb-2">
+                บนมือถือจะเปิดกล้องได้ตรงกว่า ส่วนบน MacBook ต้องกดอนุญาตกล้องใน browser ก่อน
+              </div>
+
+              <div class="border rounded bg-white p-2 mb-2 text-center">
+                <video
+                  id="plate_video"
+                  autoplay
+                  playsinline
+                  muted
+                  class="w-100 rounded"
+                  style="display:none; max-height:280px; object-fit:cover;"
+                ></video>
+
+                <img
+                  id="plate_preview"
+                  src=""
+                  alt="ตัวอย่างรูปทะเบียนรถ"
+                  class="img-fluid rounded"
+                  style="display:none; max-height:280px; object-fit:contain;"
+                >
+
+                <div
+                  id="plate_placeholder"
+                  class="text-muted d-flex align-items-center justify-content-center"
+                  style="min-height:220px;"
+                >
+                  ยังไม่มีรูปทะเบียนรถ
+                </div>
+              </div>
+
+              <canvas id="plate_canvas" class="d-none"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- กล้องบัตร -->
+        <div class="col-12 col-lg-6">
+          <div class="card border-0 bg-light h-100">
+            <div class="card-body">
+              <label class="form-label fw-semibold">รูปบัตรประชาชน</label>
+
+              <div class="d-flex gap-2 flex-wrap mb-2">
+                <button type="button" class="btn btn-dark" id="idcard_open_btn">
+                  เปิดกล้องบัตรประชาชน
+                </button>
+                <button type="button" class="btn btn-outline-dark" id="idcard_capture_btn" disabled>
+                  ถ่ายรูปบัตรประชาชน
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="idcard_reset_btn" disabled>
+                  ล้างรูป
+                </button>
+              </div>
+
+              <div class="small text-muted mb-2">
+                ถ่ายเฉพาะเพื่อเก็บเป็นหลักฐานการเข้า
+              </div>
+
+              <div class="border rounded bg-white p-2 mb-2 text-center">
+                <video
+                  id="idcard_video"
+                  autoplay
+                  playsinline
+                  muted
+                  class="w-100 rounded"
+                  style="display:none; max-height:280px; object-fit:cover;"
+                ></video>
+
+                <img
+                  id="idcard_preview"
+                  src=""
+                  alt="ตัวอย่างรูปบัตรประชาชน"
+                  class="img-fluid rounded"
+                  style="display:none; max-height:280px; object-fit:contain;"
+                >
+
+                <div
+                  id="idcard_placeholder"
+                  class="text-muted d-flex align-items-center justify-content-center"
+                  style="min-height:220px;"
+                >
+                  ยังไม่มีรูปบัตรประชาชน
+                </div>
+              </div>
+
+              <canvas id="idcard_canvas" class="d-none"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-dark">บันทึกรถเข้า</button>
+        <a href="{{ url_for('guard.active_list') }}" class="btn btn-outline-secondary">ยกเลิก</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function setupCameraCapture(config) {
+    const openBtn = document.getElementById(config.openBtnId);
+    const captureBtn = document.getElementById(config.captureBtnId);
+    const resetBtn = document.getElementById(config.resetBtnId);
+    const video = document.getElementById(config.videoId);
+    const canvas = document.getElementById(config.canvasId);
+    const preview = document.getElementById(config.previewId);
+    const placeholder = document.getElementById(config.placeholderId);
+    const input = document.getElementById(config.inputId);
+
+    let stream = null;
+
+    function stopStream() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      video.style.display = "none";
+    }
+
+    async function openCamera() {
+      try {
+        stopStream();
+
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" }
+          },
+          audio: false
+        });
+
+        video.srcObject = stream;
+        video.style.display = "block";
+        placeholder.style.display = "none";
+        preview.style.display = "none";
+        captureBtn.disabled = false;
+      } catch (error) {
+        alert("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้กล้องใน browser หรือระบบ");
+        console.error(error);
+      }
+    }
+
+    function setFileToInput(blob, filename) {
+      const file = new File([blob], filename, { type: "image/jpeg" });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+    }
+
+    function capturePhoto() {
+      if (!stream) return;
+
+      const width = video.videoWidth || 1280;
+      const height = video.videoHeight || 720;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, width, height);
+
+      canvas.toBlob(function(blob) {
+        if (!blob) return;
+
+        const objectUrl = URL.createObjectURL(blob);
+        preview.src = objectUrl;
+        preview.style.display = "block";
+        placeholder.style.display = "none";
+
+        const filename = `${config.filePrefix}_${new Date().getTime()}.jpg`;
+        setFileToInput(blob, filename);
+
+        stopStream();
+        resetBtn.disabled = false;
+      }, "image/jpeg", 0.92);
+    }
+
+    function resetPhoto() {
+      stopStream();
+      preview.src = "";
+      preview.style.display = "none";
+      placeholder.style.display = "flex";
+      captureBtn.disabled = true;
+      resetBtn.disabled = true;
+
+      const dt = new DataTransfer();
+      input.files = dt.files;
+    }
+
+    openBtn.addEventListener("click", openCamera);
+    captureBtn.addEventListener("click", capturePhoto);
+    resetBtn.addEventListener("click", resetPhoto);
+
+    window.addEventListener("beforeunload", stopStream);
+  }
+
+  setupCameraCapture({
+    openBtnId: "plate_open_btn",
+    captureBtnId: "plate_capture_btn",
+    resetBtnId: "plate_reset_btn",
+    videoId: "plate_video",
+    canvasId: "plate_canvas",
+    previewId: "plate_preview",
+    placeholderId: "plate_placeholder",
+    inputId: "plate_photo",
+    filePrefix: "plate"
+  });
+
+  setupCameraCapture({
+    openBtnId: "idcard_open_btn",
+    captureBtnId: "idcard_capture_btn",
+    resetBtnId: "idcard_reset_btn",
+    videoId: "idcard_video",
+    canvasId: "idcard_canvas",
+    previewId: "idcard_preview",
+    placeholderId: "idcard_placeholder",
+    inputId: "idcard_photo",
+    filePrefix: "idcard"
+  });
+</script>
+{% endblock %}

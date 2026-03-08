@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+  <div>
+    <h1 class="h3 mb-1 gp-section-title">QR Pass รถเข้า</h1>
+    <div class="text-muted">หน้าแสดงข้อมูลสำหรับจอ และแยกปุ่มพิมพ์สำหรับ Sunmi 5 ซม.</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('guard.active_list') }}" class="btn btn-outline-dark">กลับไปรถที่อยู่ภายใน</a>
+    <a href="{{ qr_print_url }}" class="btn btn-gp" target="_blank">พิมพ์ QR แบบใบเล็ก</a>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <div class="row g-4 align-items-center">
+      <div class="col-12 col-lg-7">
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="gp-kv">
+              <div class="gp-kv-label">เลขที่</div>
+              <div class="gp-kv-value">{{ entry.entry_no }}</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="gp-kv">
+              <div class="gp-kv-label">เวลาเข้า</div>
+              <div class="gp-kv-value">{{ entry.checkin_at.strftime("%d/%m/%Y %H:%M") }}</div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="gp-kv">
+              <div class="gp-kv-label">ทะเบียนรถ</div>
+              <div class="gp-kv-value fs-2">{{ entry.plate_no }}</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="gp-kv">
+              <div class="gp-kv-label">บ้าน/ห้อง</div>
+              <div class="gp-kv-value">{{ entry.destination_label or '-' }}</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="gp-kv">
+              <div class="gp-kv-label">ประเภทรถ</div>
+              <div class="gp-kv-value">{{ entry.vehicle_type or '-' }}</div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="gp-kv">
+              <div class="gp-kv-label">หมายเหตุ</div>
+              <div class="gp-kv-value fw-semibold">{{ entry.note or '-' }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5 text-center">
+        <div class="border rounded-4 p-3 bg-white shadow-sm">
+          <img src="{{ qr_data_uri }}" alt="QR Code" style="max-width: 100%; width: 280px; height: auto;">
+        </div>
+        <div class="small text-muted mt-3">QR นี้พาไปหน้าสำหรับลูกบ้านใช้สแกนและสแตมป์ได้ทันที</div>
+        <div class="small text-break mt-2 text-secondary">{{ resident_stamp_url }}</div>
+      </div>
+    </div>
+
+    <hr class="my-4">
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ qr_print_url }}" target="_blank" class="btn btn-gp">เปิดหน้า Print สำหรับ Sunmi</a>
+      <a href="{{ url_for('guard.entry_detail', entry_id=entry.id) }}" class="btn btn-outline-dark">ดูรายละเอียดรายการ</a>
+      <a href="{{ pass_url }}" target="_blank" class="btn btn-outline-dark">เปิดหน้า Public Pass</a>
+      <a href="{{ url_for('guard.checkin') }}" class="btn btn-outline-secondary">บันทึกรถเข้าใหม่</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">ประวัติรถเข้า-ออก</h1>
+  <a href="{{ url_for('guard.checkin') }}" class="btn btn-dark">บันทึกรถเข้า</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    {% if rows %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>เลขที่</th>
+              <th>ทะเบียน</th>
+              <th>บ้าน/ห้อง</th>
+              <th>เวลาเข้า</th>
+              <th>เวลาออก</th>
+              <th>เวลาจอด (นาที)</th>
+              <th>สแตมป์</th>
+              <th>ค่าจอด</th>
+              <th>รูป</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>{{ row.entry_no }}</td>
+                <td>{{ row.plate_no }}</td>
+                <td>{{ row.destination_label or "-" }}</td>
+                <td>{{ row.checkin_at.strftime("%d/%m/%Y %H:%M") }}</td>
+                <td>
+                  {% if row.checkout_at %}
+                    {{ row.checkout_at.strftime("%d/%m/%Y %H:%M") }}
+                  {% else %}
+                    -
+                  {% endif %}
+                </td>
+                <td>{{ row.parking_minutes or 0 }}</td>
+
+                <td>
+                  {% if row.stamp_status == "สแตมป์แล้ว" %}
+                    <span class="badge text-bg-success">{{ row.stamp_status }}</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">{{ row.stamp_status }}</span>
+                  {% endif %}
+                </td>
+
+                <td>{{ row.final_fee or 0 }}</td>
+
+                <td>
+                  {% if row.plate_photo or row.idcard_photo %}
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-dark"
+                      data-bs-toggle="modal"
+                      data-bs-target="#photoModal{{ row.id }}"
+                    >
+                      ดูรูป
+                    </button>
+
+                    <div class="modal fade" id="photoModal{{ row.id }}" tabindex="-1" aria-hidden="true">
+                      <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title">
+                              รูปย้อนหลัง - {{ row.entry_no }} / {{ row.plate_no }}
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                          </div>
+
+                          <div class="modal-body">
+                            <div class="row g-3">
+                              <div class="col-12 col-md-6">
+                                <div class="small text-muted mb-2">รูปทะเบียนรถ</div>
+                                {% if row.plate_photo %}
+                                  <img
+                                    src="{{ url_for('static', filename='uploads/vehicles/' ~ row.plate_photo) }}"
+                                    alt="รูปทะเบียนรถ"
+                                    class="img-fluid rounded border"
+                                  >
+                                {% else %}
+                                  <div class="border rounded p-3 text-muted bg-light">ไม่มีรูปทะเบียนรถ</div>
+                                {% endif %}
+                              </div>
+
+                              <div class="col-12 col-md-6">
+                                <div class="small text-muted mb-2">รูปบัตรประชาชน</div>
+                                {% if row.idcard_photo %}
+                                  <img
+                                    src="{{ url_for('static', filename='uploads/vehicles/' ~ row.idcard_photo) }}"
+                                    alt="รูปบัตรประชาชน"
+                                    class="img-fluid rounded border"
+                                  >
+                                {% else %}
+                                  <div class="border rounded p-3 text-muted bg-light">ไม่มีรูปบัตรประชาชน</div>
+                                {% endif %}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  {% else %}
+                    <span class="text-muted">ไม่มีรูป</span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  {% if row.status == "อยู่ภายใน" %}
+                    <span class="badge text-bg-success">{{ row.status }}</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">{{ row.status }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-muted">ยังไม่มีข้อมูลประวัติ</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-1 gp-section-title">ตั้งค่าค่าจอด</h1>
+    <div class="text-muted">กำหนดช่วงเวลาค่าจอดแบบสะสมทีละช่วงสำหรับทั้งไซต์</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-dark">กลับหน้าหลังบ้าน</a>
+    <button type="submit" form="parkingRuleForm" class="btn btn-gp">บันทึกค่าจอด</button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <form method="post" id="parkingRuleForm">
+          <div class="mb-4">
+            <label class="form-label fw-semibold">ชื่อกฎค่าจอด</label>
+            <input
+              type="text"
+              name="rule_name"
+              class="form-control"
+              value="{{ rule.name if rule else 'กฎค่าจอดหลัก' }}"
+              placeholder="เช่น กฎค่าจอดหลัก"
+            >
+            <div class="form-text">ระบบนี้ใช้กฎค่าจอดเดียวต่อไซต์</div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <div>
+              <div class="fw-semibold">ช่วงเวลาค่าจอด</div>
+              <div class="small text-muted">ระบบจะคิดเงินแบบสะสมตามทุกช่วงที่เวลาจอดผ่านแล้ว</div>
+            </div>
+            <button type="button" class="btn btn-outline-dark btn-sm" id="addRowBtn">+ เพิ่มช่วงเวลา</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle" id="stepsTable">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 26%;">จากนาที</th>
+                  <th style="width: 26%;">ถึงนาที</th>
+                  <th style="width: 26%;">ราคา (บาท)</th>
+                  <th style="width: 22%;" class="text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="stepsTbody">
+                {% set rows = form_rows if form_rows else steps %}
+                {% if rows %}
+                  {% for row in rows %}
+                    <tr>
+                      <td>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          name="start_minute[]"
+                          class="form-control"
+                          value="{{ row.start_minute }}"
+                          required
+                        >
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          name="end_minute[]"
+                          class="form-control"
+                          value="{{ '' if row.end_minute is none else row.end_minute }}"
+                          placeholder="ว่างได้เฉพาะแถวสุดท้าย"
+                        >
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          name="fee[]"
+                          class="form-control"
+                          value="{{ row.fee }}"
+                          required
+                        >
+                      </td>
+                      <td class="text-center">
+                        <button type="button" class="btn btn-outline-danger btn-sm remove-row-btn">ลบ</button>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td>
+                      <input type="number" min="0" step="1" name="start_minute[]" class="form-control" value="0" required>
+                    </td>
+                    <td>
+                      <input type="number" min="0" step="1" name="end_minute[]" class="form-control" value="120">
+                    </td>
+                    <td>
+                      <input type="number" min="0" step="0.01" name="fee[]" class="form-control" value="0" required>
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-outline-danger btn-sm remove-row-btn">ลบ</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="number" min="0" step="1" name="start_minute[]" class="form-control" value="121" required>
+                    </td>
+                    <td>
+                      <input type="number" min="0" step="1" name="end_minute[]" class="form-control" value="180">
+                    </td>
+                    <td>
+                      <input type="number" min="0" step="0.01" name="fee[]" class="form-control" value="40" required>
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-outline-danger btn-sm remove-row-btn">ลบ</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="number" min="0" step="1" name="start_minute[]" class="form-control" value="181" required>
+                    </td>
+                    <td>
+                      <input type="number" min="0" step="1" name="end_minute[]" class="form-control" value="240">
+                    </td>
+                    <td>
+                      <input type="number" min="0" step="0.01" name="fee[]" class="form-control" value="60" required>
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-outline-danger btn-sm remove-row-btn">ลบ</button>
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alert alert-warning mt-3 mb-0">
+            <div class="fw-semibold mb-1">ข้อกำหนดสำคัญ</div>
+            <div>1) ช่วงเวลาต้องเรียงต่อกัน เช่น 0-120, 121-180, 181-240</div>
+            <div>2) ระบบคิดเงินแบบสะสมทุกช่วงที่รถจอดผ่านแล้ว</div>
+            <div>3) ถ้าสแตมป์แล้ว ยอดสุดท้ายจะเป็น 0 บาท</div>
+            <div>4) ถ้าแถวสุดท้ายต้องการให้เป็น “เกินจากนี้ทั้งหมด” ให้ปล่อย “ถึงนาที” ว่าง</div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card shadow-sm border-0 mb-3">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3 gp-section-title">ตัวอย่างการคิดเงิน</h2>
+
+        <div class="gp-breakdown-row active">
+          <div>
+            <div class="label">0 - 120 นาที</div>
+            <div class="sub">ฟรี</div>
+          </div>
+          <div class="amount">0 บาท</div>
+        </div>
+
+        <div class="gp-breakdown-row active">
+          <div>
+            <div class="label">121 - 180 นาที</div>
+            <div class="sub">ผ่านช่วงนี้แล้วบวกเพิ่ม</div>
+          </div>
+          <div class="amount">40 บาท</div>
+        </div>
+
+        <div class="gp-breakdown-row active">
+          <div>
+            <div class="label">181 - 240 นาที</div>
+            <div class="sub">ผ่านช่วงนี้แล้วบวกเพิ่ม</div>
+          </div>
+          <div class="amount">60 บาท</div>
+        </div>
+
+        <hr>
+
+        <div class="small text-muted">
+          ตัวอย่าง: รถจอด 3 ชั่วโมง 45 นาที (225 นาที) และไม่มีสแตมป์
+        </div>
+        <div class="mt-2 fw-semibold">
+          ระบบจะคิด = 40 + 60 = 100 บาท
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0 gp-soft">
+      <div class="card-body p-4">
+        <h2 class="h6 mb-2">คำแนะนำ</h2>
+        <div class="small text-muted mb-2">
+          แนะนำให้เริ่มจากกฎพื้นฐานก่อน เช่น
+        </div>
+        <ul class="mb-0 small">
+          <li>0 - 120 นาที = 0 บาท</li>
+          <li>121 - 180 นาที = 40 บาท</li>
+          <li>181 - 240 นาที = 60 บาท</li>
+          <li>241 - 300 นาที = 80 บาท</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const tbody = document.getElementById("stepsTbody");
+    const addRowBtn = document.getElementById("addRowBtn");
+
+    function bindRemoveButtons() {
+      const buttons = tbody.querySelectorAll(".remove-row-btn");
+      buttons.forEach((btn) => {
+        btn.onclick = function () {
+          const rows = tbody.querySelectorAll("tr");
+          if (rows.length <= 1) {
+            alert("ต้องมีอย่างน้อย 1 ช่วงเวลา");
+            return;
+          }
+          btn.closest("tr").remove();
+        };
+      });
+    }
+
+    addRowBtn.addEventListener("click", function () {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>
+          <input type="number" min="0" step="1" name="start_minute[]" class="form-control" required>
+        </td>
+        <td>
+          <input type="number" min="0" step="1" name="end_minute[]" class="form-control" placeholder="ว่างได้เฉพาะแถวสุดท้าย">
+        </td>
+        <td>
+          <input type="number" min="0" step="0.01" name="fee[]" class="form-control" required>
+        </td>
+        <td class="text-center">
+          <button type="button" class="btn btn-outline-danger btn-sm remove-row-btn">ลบ</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+      bindRemoveButtons();
+    });
+
+    bindRemoveButtons();
+  })();
+</script>
+{% endblock %}

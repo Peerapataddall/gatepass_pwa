@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-1 gp-section-title">หน้าผู้ดูแลระบบ</h1>
+    <div class="text-muted">จัดการสแตมป์ ตั้งค่าใบพิมพ์ QR และกำหนดค่าจอดแบบสะสม</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('admin.active_entries') }}" class="btn btn-dark">จัดการสแตมป์</a>
+    <a href="{{ url_for('admin.settings') }}" class="btn btn-outline-dark">ตั้งค่า QR Print</a>
+    <a href="{{ url_for('admin.parking_rules') }}" class="btn btn-gp">ตั้งค่าค่าจอด</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted mb-2">รถที่อยู่ภายใน</div>
+        <div class="display-6 fw-bold">{{ active_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted mb-2">รถที่สแตมป์แล้ว</div>
+        <div class="display-6 fw-bold text-success">{{ stamped_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card shadow-sm border-0 gp-soft">
+      <div class="card-body">
+        <div class="text-muted mb-2">ข้อความบนใบพิมพ์</div>
+        <div class="fw-bold">{{ site.print_instruction if site else 'แสดงต่อเจ้าหน้าที่/ลูกบ้าน' }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3 gp-section-title">เมนูหลักหลังบ้าน</h2>
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('admin.active_entries') }}" class="btn btn-outline-dark text-start">จัดการสแตมป์รายการรถที่อยู่ภายใน</a>
+          <a href="{{ url_for('admin.settings') }}" class="btn btn-outline-dark text-start">ตั้งค่าโลโก้ ข้อความ และข้อมูลใบพิมพ์ QR</a>
+          <a href="{{ url_for('admin.parking_rules') }}" class="btn btn-gp text-start">ตั้งค่าค่าจอดแบบขั้นบันไดสะสม</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm border-0 h-100 gp-soft-success">
+      <div class="card-body">
+        <h2 class="h5 mb-3 gp-section-title">รูปแบบค่าจอดที่ระบบรองรับ</h2>
+        <div class="text-muted mb-3">
+          ระบบนี้คิดค่าจอดแบบสะสมทีละช่วง เช่น
+        </div>
+        <div class="gp-breakdown-row active">
+          <div>
+            <div class="label">0 - 120 นาที</div>
+            <div class="sub">จอดฟรี</div>
+          </div>
+          <div class="amount">0 บาท</div>
+        </div>
+        <div class="gp-breakdown-row active">
+          <div>
+            <div class="label">121 - 180 นาที</div>
+            <div class="sub">ผ่านช่วงนี้แล้วบวกเพิ่ม</div>
+          </div>
+          <div class="amount">40 บาท</div>
+        </div>
+        <div class="gp-breakdown-row active">
+          <div>
+            <div class="label">181 - 240 นาที</div>
+            <div class="sub">ผ่านช่วงนี้แล้วบวกเพิ่ม</div>
+          </div>
+          <div class="amount">60 บาท</div>
+        </div>
+        <div class="small text-muted mt-3">
+          ตัวอย่าง หากรถจอด 3 ชั่วโมง 45 นาที และไม่มีสแตมป์ ระบบจะคิด 40 + 60 = 100 บาท
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

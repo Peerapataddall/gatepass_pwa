@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+  <div>
+    <h1 class="h3 mb-1 gp-section-title">ตั้งค่า QR Print / Sunmi</h1>
+    <div class="text-muted">ข้อมูลในหน้านี้จะถูกดึงไปใช้บนใบพิมพ์ 5 ซม.</div>
+  </div>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-dark">กลับหน้าแอดมิน</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data" class="row g-3">
+          <div class="col-12">
+            <label class="form-label">ชื่อหมู่บ้าน / โครงการ</label>
+            <input type="text" name="name" class="form-control" value="{{ site.name }}" required>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">ที่อยู่บนใบพิมพ์</label>
+            <textarea name="receipt_address" class="form-control" rows="3" placeholder="เช่น 99/9 หมู่ 1 ต.บางรักพัฒนา จ.นนทบุรี">{{ site.receipt_address or '' }}</textarea>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">ข้อความกำกับบนใบพิมพ์</label>
+            <input type="text" name="print_instruction" class="form-control" value="{{ site.print_instruction or 'แสดงต่อเจ้าหน้าที่/ลูกบ้าน' }}">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">ข้อความขอบคุณ</label>
+            <input type="text" name="thank_you_message" class="form-control" value="{{ site.thank_you_message or 'ขอบคุณที่ใช้บริการ' }}">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">โลโก้หมู่บ้าน</label>
+            <input type="file" name="logo_image" class="form-control" accept="image/*">
+            <div class="form-text">แนะนำไฟล์ PNG พื้นหลังโปร่งใส หรือ JPG ขนาดไม่ใหญ่เกินไป</div>
+          </div>
+
+          <div class="col-12">
+            <button class="btn btn-gp">บันทึกการตั้งค่า</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h2 class="h6 mb-3">ค่าปัจจุบัน</h2>
+        <div class="gp-kv mb-3">
+          <div class="gp-kv-label">ชื่อโครงการ</div>
+          <div class="gp-kv-value">{{ site.name }}</div>
+        </div>
+        <div class="gp-kv mb-3">
+          <div class="gp-kv-label">ข้อความบนใบพิมพ์</div>
+          <div class="gp-kv-value">{{ site.print_instruction or '-' }}</div>
+        </div>
+        <div class="gp-kv mb-3">
+          <div class="gp-kv-label">ข้อความขอบคุณ</div>
+          <div class="gp-kv-value">{{ site.thank_you_message or '-' }}</div>
+        </div>
+        {% if site.logo_image %}
+          <div class="gp-kv">
+            <div class="gp-kv-label">โลโก้ปัจจุบัน</div>
+            <img src="{{ url_for('static', filename='uploads/site/' ~ site.logo_image) }}" class="img-fluid rounded border mt-2" alt="Site Logo">
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
